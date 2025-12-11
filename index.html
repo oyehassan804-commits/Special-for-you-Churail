@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hassan About Churail Quiz</title>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    
+    <style>
+        /* ================================================= */
+        /* === ADVANCED BLACK STAR FIELD BACKGROUND CSS === */
+        /* ================================================= */
+        
+        :root {
+            --star-size: 1px;
+            --star-color: #fff;
+            --main-pink: #ff007f; /* Deep Pink (Crush Theme) */
+            --dark-pink: #cc0066; 
+            --light-pink: #fff0f5; 
+            --container-padding: 30px; /* Base padding */
+            --mobile-margin: 15px; /* Margin for left/right on mobile */
+        }
+
+        .stars, .stars2, .stars3 {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: var(--star-size);
+            height: var(--star-size);
+            background: transparent;
+            box-shadow: 
+                100px 400px var(--star-color), 200px 200px var(--star-color), 300px 800px var(--star-color), 400px 100px var(--star-color), 500px 700px var(--star-color), 600px 300px var(--star-color), 700px 900px var(--star-color), 800px 50px var(--star-color), 900px 600px var(--star-color), 50px 1000px var(--star-color);
+            z-index: 1;
+        }
+
+        .stars2 {
+            box-shadow: 
+                1200px 150px #ccc, 1400px 850px #ccc, 1600px 350px #ccc, 1800px 550px #ccc, 1300px 50px #ccc;
+            animation-duration: 100s; 
+        }
+        
+        .stars3 {
+            box-shadow: 
+                2000px 100px #bbb, 2200px 600px #bbb, 2400px 200px #bbb, 2600px 750px #bbb, 2800px 400px #bbb;
+            animation-duration: 150s; 
+        }
+
+        @keyframes animStar {
+            from { transform: translateY(0) }
+            to { transform: translateY(-3000px) }
+        }
+
+        .stars { animation: animStar 50s linear infinite; }
+        .stars2 { animation: animStar 100s linear infinite; }
+        .stars3 { animation: animStar 150s linear infinite; }
+
+        /* ================================================= */
+        /* === GENERAL LAYOUT & CARD STYLING (PINK/CRUSH) === */
+        /* ================================================= */
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #000000; 
+            color: #ffffff; 
+            display: flex;
+            flex-direction: column; 
+            justify-content: center;
+            align-items: center; 
+            min-height: 100vh; 
+            margin: 0;
+            padding: 20px 0; 
+            box-sizing: border-box; 
+            overflow-x: hidden; 
+            overflow-y: scroll; 
+            position: relative; 
+        }
+
+        .quiz-container {
+            background-color: #ffffff; 
+            color: #333333; 
+            padding: var(--container-padding) var(--container-padding) 50px var(--container-padding);
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(255, 0, 128, 0.5), 0 0 20px rgba(255, 0, 128, 0.2); 
+            width: 90%;
+            max-width: 600px;
+            margin: 20px auto; 
+            z-index: 10; 
+            position: relative;
+        }
+        
+        @media (max-width: 600px) {
+            .quiz-container {
+                padding: 20px 20px 40px 20px; 
+                margin: 20px var(--mobile-margin); 
+                width: auto; 
+            }
+        }
+
+
+        h1 {
+            color: var(--main-pink); 
+            text-align: center;
+            margin-bottom: 25px;
+            border-bottom: 3px solid var(--main-pink); 
+            padding-bottom: 10px;
+        }
+        
+        /* TIMER STYLING */
+        #timer-display {
+            font-size: 1.5em;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 15px;
+            padding: 10px;
+            border: 2px solid var(--main-pink);
+            border-radius: 8px;
+            background-color: #ffe0f0;
+            color: var(--main-pink);
+            transition: color 0.3s, background-color 0.3s;
+        }
+        
+        #timer-display.low-time {
+            color: white;
+            background-color: #dc3545; 
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+            100% { transform: scale(1); }
+        }
+
+        #question-display {
+            font-size: 1.3em;
+            margin-bottom: 20px;
+            font-weight: bold;
+            color: #333333; 
+        }
+
+        /* Input Styles (For Name, Date) */
+        .input-group {
+            margin-bottom: 15px;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+        
+        .input-group input[type="text"], 
+        .input-group input[type="date"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--main-pink);
+            border-radius: 5px;
+            box-sizing: border-box;
+            font-size: 1em;
+            color: #333;
+        }
+        
+        /* Friendship Status Radio Buttons Styling */
+        .status-options {
+            display: flex;
+            gap: 20px;
+            margin-top: 10px;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .status-options label {
+            background-color: #f0f0f0;
+            padding: 10px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: background-color 0.2s, box-shadow 0.2s;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .status-options input[type="radio"] {
+            /* Hide default radio button */
+            display: none;
+        }
+
+        /* Style when radio button is checked */
+        .status-options input[type="radio"]:checked + label {
+            background-color: var(--main-pink);
+            color: white;
+            box-shadow: 0 4px 8px rgba(255, 0, 128, 0.4);
+        }
+
+        #start-btn {
+            background-color: var(--main-pink);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 5px;
+            width: 100%;
+            cursor: pointer;
+            font-size: 1.1em;
+            margin-top: 25px; 
+        }
+        #start-btn:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+        #start-btn:hover:not(:disabled) {
+            background-color: var(--dark-pink);
+        }
+        
+        /* OPTIONS LIST STYLING */
+        .options-list {
+            list-style-type: none; 
+            padding: 0;
+            counter-reset: option-counter; 
+        }
+
+        .options-list li {
+            counter-increment: option-counter; 
+            background-color: #f0f0f0; 
+            color: #333333; 
+            margin-bottom: 10px;
+            padding: 12px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            position: relative; 
+            padding-left: 45px; 
+            border: 1px solid #ddd;
+        }
+
+        /* Custom Numbering Style */
+        .options-list li::before {
+            content: counter(option-counter) "."; 
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-weight: bold;
+            color: var(--main-pink); 
+            font-size: 1.1em;
+        }
+
+        .options-list li:hover {
+            background-color: #ffc2e0; 
+        }
+
+        .options-list li.selected {
+            background-color: var(--main-pink); 
+            color: white;
+            font-weight: bold;
+        }
+        
+        /* BUTTONS AND RESULTS STYLES */
+
+        #next-btn, #show-cert-btn, #restart-from-cert, #download-btn {
+            display: flex;
+            width: 100%;
+            padding: 10px;
+            color: white; 
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1.1em;
+            margin-top: 20px;
+            transition: background-color 0.3s, transform 0.1s; 
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+
+        #next-btn {
+            background-color: #28a745; 
+        }
+        
+        #show-cert-btn {
+            background-color: var(--main-pink); 
+        }
+
+        #restart-from-cert {
+            background-color: #ffc107; 
+            color: #333; 
+            margin-top: 10px;
+        }
+
+        #download-btn {
+            background-color: #007bff; 
+            margin-top: 10px;
+        }
+        
+        /* MADE BY HASSAN BUTTON FIX */
+        #made-by-hassan-btn {
+            background-color: #333; 
+            color: #ffffff; 
+            cursor: default; 
+            margin-top: 25px; 
+            margin-bottom: 25px; 
+            border: 1px solid #555; 
+            display: block; 
+            width: 100%; 
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 1.1em;
+        }
+        
+        /* Results Card */
+        #result-display {
+            text-align: center;
+            padding: 20px; 
+            border: 2px solid var(--main-pink);
+            border-radius: 10px;
+            background-color: var(--light-pink); 
+            color: #333;
+            animation: fadeInScale 0.5s ease-out forwards;
+            opacity: 0;
+            transform: scale(0.95);
+        }
+        
+        @keyframes fadeInScale {
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        
+        /* === DETAILED RESULTS CONTAINER STYLING (Hidden/Used for Capture) === */
+        #detailed-results {
+            text-align: left;
+            margin-top: 30px;
+            margin-bottom: 20px;
+            padding: 15px; 
+            border-top: 1px solid var(--main-pink);
+            max-height: 250px; 
+            overflow-y: auto;  
+            border: 1px solid #ddd;
+            background-color: #ffffff;
+            border-radius: 5px;
+            font-size: 0.95em; 
+            display: none; /* Keep hidden on screen */
+        }
+        
+        #detailed-results h3 {
+            color: var(--main-pink);
+            margin-top: 0;
+            padding-bottom: 5px;
+            border-bottom: 1px solid #ccc;
+        }
+
+        /* --- PDF CUSTOM STYLING (For Capture Only) --- */
+        #pdf-capture-content {
+            padding: 20px;
+            /* Mimic main quiz container style */
+            background-color: #ffffff; 
+            color: #333333; 
+            border-radius: 15px;
+            box-shadow: 0 0 15px rgba(255, 0, 128, 0.3); 
+            width: 100%;
+            max-width: 600px;
+            box-sizing: border-box;
+            font-size: 1em;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1000;
+        }
+        
+        /* PDF Header/Footer Styling */
+        #pdf-capture-content .pdf-header {
+            text-align: center;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+            border-bottom: 3px double var(--main-pink);
+            color: var(--main-pink);
+        }
+        
+        #pdf-capture-content .pdf-footer {
+            margin-top: 20px;
+            padding-top: 10px;
+            border-top: 1px solid #ccc;
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8em;
+            color: #666;
+        }
+        /* ----------------------------------------------- */
+        
+        .question-review {
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px dashed #eee;
+        }
+        .q-text { font-weight: bold; color: var(--dark-pink); margin-bottom: 5px; }
+        .your-answer { font-style: italic; font-size: 0.9em; }
+        .correct-answer { font-style: normal; color: #28a745; font-size: 0.9em; }
+        .status-incorrect { color: #dc3545; font-weight: bold;}
+        .status-correct { color: #28a745; font-weight: bold;}
+        
+        /* CERTIFICATE CARD STYLING */
+        #certificate-card {
+            display: none;
+            background-color: var(--light-pink); 
+            border: 5px solid var(--main-pink); 
+            border-radius: 15px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 0 30px rgba(255, 0, 128, 0.7);
+            width: 100%;
+            max-width: 500px;
+            margin: 20px auto; 
+            color: #333;
+            animation: fadeInScale 0.7s ease-out forwards;
+            z-index: 10;
+        }
+        
+        @media (max-width: 600px) {
+            #certificate-card {
+                padding: 30px 15px; 
+                margin: 20px var(--mobile-margin); 
+                width: auto; 
+            }
+        }
+
+
+        #certificate-card h2 {
+            color: var(--main-pink);
+            font-size: 2.2em;
+            margin-bottom: 10px;
+            border-bottom: 3px double var(--main-pink);
+            padding-bottom: 5px;
+        }
+
+        #certificate-card h3 {
+            font-size: 1.6em;
+            margin: 20px 0 5px 0;
+            color: #28a745;
+        }
+
+        #certificate-card p {
+            font-size: 1.1em;
+            margin-top: 5px;
+        }
+
+        #recipient-name {
+            font-size: 2em;
+            font-weight: bold;
+            color: #000000;
+            border-bottom: 2px dotted var(--main-pink);
+            padding: 5px 20px;
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+        
+        #cert-friendship-date { 
+            font-size: 1em;
+            color: #666;
+            margin-top: 10px;
+            font-style: italic;
+        }
+        
+        #friendship-start-date { 
+             display: none;
+        }
+
+        .cert-footer {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="stars"></div>
+    <div class="stars2"></div>
+    <div class="stars3"></div>
+
+    <div class="quiz-container" id="main-quiz-container">
+        <h1>Hassan About Churail ❤️</h1> 
+
+        <div id="start-screen">
+            <h2>Enter Details to Start Compatibility Test</h2>
+            
+            <div class="input-group">
+                <label for="your-name-input">Your Name:</label>
+                <input type="text" id="your-name-input" placeholder="Yahan apna naam likhen" required>
+            </div>
+            
+            <div class="input-group">
+                <label for="partner-name-input">Partner's Name (Churail's Name):</label>
+                <input type="text" id="partner-name-input" placeholder="Yahan Churail ka naam likhen" required>
+            </div>
+            
+            <div class="input-group">
+                <label for="start-date-input">Friendship Starting Date 📅:</label>
+                <input type="date" id="start-date-input" required>
+            </div>
+
+            <div class="input-group">
+                <label style="text-align: center; margin-bottom: 10px;">Friendship Status:</label>
+                <div class="status-options">
+                    
+                    <input type="radio" id="status-continue" name="friendship-status" value="Continue" required>
+                    <label for="status-continue">Continue ❤️</label>
+                    
+                    <input type="radio" id="status-ended" name="friendship-status" value="Ended">
+                    <label for="status-ended">Ended 💔</label>
+                </div>
+            </div>
+            
+            <button id="start-btn" disabled>Start Quiz</button>
+        </div>
+
+        <div id="quiz-box" style="display: none;">
+            <div id="timer-display">Time Left: 15s</div>
+            
+            <div id="friendship-start-date"></div>
+            
+            <div id="question-display"></div>
+            <ol class="options-list" id="options-list">
+                </ol>
+            <button id="next-btn" disabled>Next Question</button> 
+        </div>
+        
+        <div id="result-display" style="display: none;">
+            <h2>Compatibility Score!</h2> 
+            <div id="score-text"></div>
+            <div id="feedback"></div>
+
+            <button id="show-cert-btn">Get Compatibility Certificate</button> 
+            
+            <button id="download-btn">Download ⬇️</button>
+
+            <div id="detailed-results">
+                </div>
+            
+            <button id="made-by-hassan-btn">Made by Hassan</button> 
+        </div>
+    </div>
+    
+    <div id="certificate-card">
+        <h2>Official Compatibility Certificate</h2> 
+        <p>This certificate is a declaration of compatibility and is proudly awarded to:</p>
+        <div id="recipient-name"></div>
+        <p id="cert-friendship-date"></p> 
+        <h3>For Achieving High Compatibility Status!</h3>
+        <p>A score of <span id="cert-score"></span> out of 5 was achieved, indicating deep mutual understanding.</p>
+        
+        <div class="cert-footer">
+            <span id="cert-date"></span>
+            <span>Signature: The Compatibility Checker</span>
+        </div>
+
+        <button id="restart-from-cert">Try the Quiz Again</button>
+    </div>
+
+    <div id="pdf-capture-content" style="display: none;"></div>
+
+
+    <script>
+        // === QUESTION DATA ===
+        const questions = [
+            {
+                question: "Tumhari Churail kis city say hai?",
+                options: ["Multan", "Karachi", "Lahore", "Rawalpindi"],
+                answer: "Lahore"
+            },
+            {
+                question: "Tum Apni Churail ko kis Nickname sa Bulaty ho?",
+                options: ["Butterfly", "Moti", "Churail", "All"],
+                answer: "All"
+            },
+            {
+                question: "Tumhari Churail ka Favourite Singer kon sa hai?",
+                options: ["Arijht Singh", "Karan Aujla", "Atif Aslam", "Bilal Saeed"],
+                answer: "Karan Aujla"
+            },
+            {
+                question: "Tumhari Churail ki Birhday kis date ko Ati ha ?",
+                options: ["4th November", "12th December", "14th October", "28th February"],
+                answer: "14th October"
+            },
+            {
+                question: "Jab Tumhari Churail Offline hoti ha to Mostly uska Reason kya hota hai?",
+                options: ["Study", "Sleeping", "Internet Package End", "Mama Mobile lay leti hai"],
+                answer: "Sleeping"
+            }
+        ];
+        
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let selectedAnswer = null;
+        let quizHistory = []; 
+        let userName = ''; 
+        let partnerName = ''; 
+        let friendshipDate = ''; 
+        let friendshipStatus = ''; 
+        
+        // --- TIMER VARIABLES ---
+        let timerInterval;
+        const TIME_LIMIT = 15;
+        let timeLeft = TIME_LIMIT; 
+
+        // DOM Elements
+        const startScreen = document.getElementById('start-screen');
+        const yourNameInput = document.getElementById('your-name-input');
+        const partnerNameInput = document.getElementById('partner-name-input');
+        const startDateInput = document.getElementById('start-date-input'); 
+        const statusInputs = document.querySelectorAll('input[name="friendship-status"]'); 
+        const startButton = document.getElementById('start-btn');
+        const quizBox = document.getElementById('quiz-box');
+        const questionDisplay = document.getElementById('question-display');
+        const optionsList = document.getElementById('options-list');
+        const nextButton = document.getElementById('next-btn');
+        const resultDisplay = document.getElementById('result-display');
+        const timerDisplay = document.getElementById('timer-display'); 
+        const scoreText = document.getElementById('score-text');
+        const feedbackDisplay = document.getElementById('feedback');
+        const detailedResultsDiv = document.getElementById('detailed-results');
+        const showCertButton = document.getElementById('show-cert-btn');
+        const certificateCard = document.getElementById('certificate-card');
+        const mainQuizContainer = document.getElementById('main-quiz-container');
+        const recipientName = document.getElementById('recipient-name');
+        const certScore = document.getElementById('cert-score');
+        const certDate = document.getElementById('cert-date');
+        const restartFromCertButton = document.getElementById('restart-from-cert');
+        const certFriendshipDate = document.getElementById('cert-friendship-date');
+        const downloadButton = document.getElementById('download-btn'); 
+        const pdfCaptureContent = document.getElementById('pdf-capture-content'); 
+        const madeByButton = document.getElementById('made-by-hassan-btn');
+
+
+        // --- Helper Functions ---
+
+        function formatTodayDate() {
+            const today = new Date();
+            const options = { year: 'numeric', month: 'long', day: 'numeric' };
+            return today.toLocaleDateString('en-US', options); 
+        }
+        
+        function checkInputs() {
+            const name1 = yourNameInput.value.trim();
+            const name2 = partnerNameInput.value.trim();
+            const date = startDateInput.value.trim();
+            const statusChecked = Array.from(statusInputs).some(input => input.checked);
+
+            startButton.disabled = !(name1 && name2 && date && statusChecked);
+        }
+
+        function formatFriendshipDate(dateString) {
+            const date = new Date(dateString);
+            const options = { year: 'numeric', month: 'long', day: 'numeric' };
+            return date.toLocaleDateString('en-US', options);
+        }
+
+
+        // TIMER FUNCTIONS
+        function startTimer() {
+            clearInterval(timerInterval); 
+            timeLeft = TIME_LIMIT;
+            timerDisplay.textContent = `Time Left: ${timeLeft}s`;
+            timerDisplay.classList.remove('low-time');
+
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                timerDisplay.textContent = `Time Left: ${timeLeft}s`;
+                
+                if (timeLeft <= 5) {
+                    timerDisplay.classList.add('low-time');
+                }
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    handleTimeOut(); 
+                }
+            }, 1000);
+        }
+
+        function clearTimer() {
+            clearInterval(timerInterval);
+            timerDisplay.classList.remove('low-time');
+        }
+
+        function handleTimeOut() {
+            const currentQ = questions[currentQuestionIndex];
+            
+            quizHistory.push({
+                questionNumber: currentQuestionIndex + 1,
+                question: currentQ.question,
+                yourAnswer: 'Time Up!', 
+                correctAnswer: currentQ.answer,
+                isCorrect: false
+            });
+            
+            currentQuestionIndex++;
+            loadQuestion();
+        }
+        // END OF TIMER FUNCTIONS
+
+        function loadQuestion() {
+            clearTimer(); 
+            nextButton.disabled = true; 
+            selectedAnswer = null; 
+            
+            if (currentQuestionIndex < questions.length) {
+                startTimer(); 
+
+                const currentQ = questions[currentQuestionIndex];
+                questionDisplay.textContent = `${currentQuestionIndex + 1}. ${currentQ.question}`;
+                
+                optionsList.innerHTML = ''; 
+                currentQ.options.forEach(option => {
+                    const li = document.createElement('li');
+                    li.textContent = option;
+                    li.addEventListener('click', () => selectOption(li, option));
+                    optionsList.appendChild(li);
+                });
+            } else {
+                showResults();
+            }
+        }
+
+        function selectOption(li, answer) {
+            document.querySelectorAll('.options-list li').forEach(item => {
+                item.classList.remove('selected');
+            });
+
+            li.classList.add('selected');
+            selectedAnswer = answer;
+            nextButton.disabled = false; 
+        }
+
+        function checkAnswer() {
+            const currentQ = questions[currentQuestionIndex];
+            const isCorrect = selectedAnswer === currentQ.answer;
+
+            if (isCorrect) {
+                score++; 
+            }
+
+            quizHistory.push({
+                questionNumber: currentQuestionIndex + 1,
+                question: currentQ.question,
+                yourAnswer: selectedAnswer || 'No Answer (Timed Out)', 
+                correctAnswer: currentQ.answer,
+                isCorrect: isCorrect
+            });
+        }
+
+        function nextQuestion() {
+            if (selectedAnswer !== null) {
+                clearTimer(); 
+                checkAnswer();
+                currentQuestionIndex++;
+                loadQuestion();
+            }
+        }
+        
+        // Function to create the HTML for detailed results (with design wrappers)
+        function createPDFContentHTML() {
+            // First, create the review content (the core part)
+            let reviewHtml = '';
+
+            quizHistory.forEach(item => {
+                const statusIcon = item.isCorrect ? '✅' : '❌';
+                const statusClass = item.isCorrect ? 'status-correct' : 'status-incorrect';
+
+                reviewHtml += `
+                    <div class="question-review">
+                        <div class="q-text">Q${item.questionNumber}: ${item.question}</div>
+                        <div class="your-answer">Your Answer: <span class="${statusClass}">${item.yourAnswer}</span> ${statusIcon}</div>
+                        ${!item.isCorrect ? `<div class="correct-answer">Correct Answer: <span>${item.correctAnswer}</span></div>` : ''}
+                    </div>
+                `;
+            });
+            
+            // Wrap the review content in styling elements
+            let finalHtml = `
+                <div class="pdf-header">
+                    <h2>Compatibility Review Report</h2>
+                    <p style="margin-top: 5px;">
+                        <span style="font-weight: bold;">Couple: ${userName} & ${partnerName}</span> 
+                        <br>
+                        <span style="color: #666;">Date of Test: ${formatTodayDate()}</span>
+                    </p>
+                </div>
+                
+                <h3 style="text-align: center; color: #28a745; margin-bottom: 15px;">Final Score: ${score}/${questions.length}</h3>
+                
+                <p style="font-style: italic; margin-bottom: 20px;">
+                    Below are the detailed compatibility points checked against Churail's expected answers:
+                </p>
+                
+                ${reviewHtml}
+                
+                <div class="pdf-footer">
+                    <span>Generated by Hassan's Compatibility Checker</span>
+                    <span>Status: ${friendshipStatus}</span>
+                </div>
+            `;
+            
+            return finalHtml;
+        }
+
+        // NEW: Function to download the detailed results as a PDF (Updated for styling)
+        async function downloadResultsAsPDF() {
+            // Step 1: Generate styled content and inject it into the hidden PDF container
+            const contentHtml = createPDFContentHTML();
+            pdfCaptureContent.innerHTML = contentHtml;
+            
+            // Step 2: Temporarily move the hidden container to the body and make it visible
+            document.body.appendChild(pdfCaptureContent); 
+            pdfCaptureContent.style.display = 'block'; 
+            
+            // Step 3: Use html2canvas to convert the styled HTML content to an image (canvas)
+            const canvas = await html2canvas(pdfCaptureContent, {
+                scale: 2.5, 
+                useCORS: true,
+                logging: false,
+                windowHeight: pdfCaptureContent.scrollHeight
+            });
+
+            // Step 4: Use jsPDF to create the PDF document
+            const pdf = new window.jspdf.jsPDF('p', 'mm', 'a4');
+            const imgData = canvas.toDataURL('image/png');
+            
+            // Calculate dimensions based on A4
+            const imgProps = pdf.getImageProperties(imgData);
+            const pdfWidth = pdf.internal.pageSize.getWidth() - 20; 
+            const scaleFactor = pdfWidth / imgProps.width;
+            const pdfHeight = imgProps.height * scaleFactor;
+            
+            let heightLeft = pdfHeight;
+            let position = 10; 
+
+            // Add image to PDF. If it's too long, split it across multiple pages.
+            pdf.addImage(imgData, 'PNG', 10, position, pdfWidth, pdfHeight); 
+            heightLeft -= (pdf.internal.pageSize.getHeight() - 10);
+
+            while (heightLeft >= 0) {
+                position = heightLeft - pdfHeight;
+                pdf.addPage();
+                pdf.addImage(imgData, 'PNG', 10, position, pdfWidth, pdfHeight);
+                heightLeft -= pdf.internal.pageSize.getHeight();
+            }
+
+            // Step 5: Download the PDF
+            pdf.save(`${userName}_${partnerName}_Compatibility_Review.pdf`);
+
+            // Step 6: Restore original state
+            pdfCaptureContent.style.display = 'none'; 
+            pdfCaptureContent.remove(); 
+            
+            alert("Compatibility Review PDF downloaded successfully!");
+        }
+
+
+        function showResults() {
+            clearTimer(); 
+            
+            quizBox.style.display = 'none';
+            resultDisplay.style.display = 'block';
+            certificateCard.style.display = 'none';
+            mainQuizContainer.style.display = 'block';
+
+            detailedResultsDiv.style.display = 'none'; 
+            
+            scoreText.innerHTML = `You answered **${score}** out of **${questions.length}** compatibility points correctly.`;
+            
+            const percentage = (score / questions.length) * 100;
+            let feedbackMessage = "";
+            let feedbackColor = "";
+
+            if (percentage === 100) {
+                feedbackMessage = "💘 Soulmate Status Reached! Aapki compatibility 100% hai, aap dono ek doosre ke liye bane hain!";
+                feedbackColor = "#ff007f"; 
+            } else if (percentage >= 80) {
+                feedbackMessage = "😍 High Compatibility! Aap ek doosre ko bahut acche se jaante hain. Rishta mazboot hai!";
+                feedbackColor = "#28a745";
+            } else if (percentage >= 50) {
+                feedbackMessage = "🤔 Moderate Compatibility. Abhi thodi aur mehnat aur gyaan ki zaroorat hai, but the chemistry is there.";
+                feedbackColor = "#ffc107";
+            } else {
+                feedbackMessage = "💔 Low Compatibility. Abhi aap dono ke beech kaafi miscommunication hai. Time to know your Churail better!";
+                feedbackColor = "#dc3545";
+            }
+
+            let status_info = (friendshipStatus === "Ended") 
+                ? " (Status was ENDED 💔)" 
+                : " (Status is CONTINUING ❤️)";
+            
+            feedbackDisplay.textContent = feedbackMessage + status_info;
+            feedbackDisplay.style.color = feedbackColor;
+        }
+
+
+        function showCertificate() {
+            recipientName.textContent = `${userName} & ${partnerName}`; 
+            certScore.textContent = score;
+            certDate.textContent = `Date: ${formatTodayDate()}`;
+            certFriendshipDate.textContent = `Friendship started on: ${formatFriendshipDate(friendshipDate)}`; 
+            
+            mainQuizContainer.style.display = 'none';
+            certificateCard.style.display = 'block';
+        }
+
+        function restartQuiz() {
+            currentQuestionIndex = 0;
+            score = 0; 
+            selectedAnswer = null;
+            quizHistory = []; 
+            userName = ''; 
+            partnerName = '';
+            friendshipDate = '';
+            friendshipStatus = '';
+            clearTimer();
+
+            document.getElementById('detailed-results').innerHTML = ''; 
+            
+            startScreen.style.display = 'block';
+            yourNameInput.value = '';
+            partnerNameInput.value = '';
+            startDateInput.value = ''; 
+            document.querySelectorAll('input[name="friendship-status"]').forEach(input => input.checked = false);
+            startButton.disabled = true;
+            
+            quizBox.style.display = 'none';
+            resultDisplay.style.display = 'none';
+            certificateCard.style.display = 'none';
+            mainQuizContainer.style.display = 'block';
+        }
+        
+        function startQuiz() {
+            userName = yourNameInput.value.trim();
+            partnerName = partnerNameInput.value.trim();
+            friendshipDate = startDateInput.value.trim();
+            const selectedStatusInput = document.querySelector('input[name="friendship-status"]:checked');
+            friendshipStatus = selectedStatusInput ? selectedStatusInput.value : '';
+
+            
+            if (userName && partnerName && friendshipDate && friendshipStatus) {
+                startScreen.style.display = 'none';
+                quizBox.style.display = 'block';
+                loadQuestion();
+            } else {
+                alert("Please fill in all details (Names, Date, and Status) to start the quiz.");
+            }
+        }
+
+
+        // --- Event Listeners ---
+        
+        yourNameInput.addEventListener('input', checkInputs);
+        partnerNameInput.addEventListener('input', checkInputs);
+        startDateInput.addEventListener('input', checkInputs);
+        statusInputs.forEach(input => input.addEventListener('change', checkInputs)); 
+
+        startButton.addEventListener('click', startQuiz);
+        nextButton.addEventListener('click', nextQuestion);
+        showCertButton.addEventListener('click', showCertificate);
+        downloadButton.addEventListener('click', downloadResultsAsPDF); // PDF Download
+        restartFromCertButton.addEventListener('click', restartQuiz);
+        
+        // Initial setup
+        startScreen.style.display = 'block';
+        quizBox.style.display = 'none';
+        resultDisplay.style.display = 'none';
+
+    </script>
+</body>
+</html>
